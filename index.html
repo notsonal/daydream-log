@@ -305,6 +305,18 @@ select.field { appearance: auto; }
 .x.armed { color: var(--ink); font-weight: 700; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 form.stack { display: grid; gap: 10px; }
+.stack-g { display: grid; gap: 14px; }
+.gapnote { margin: 0 0 8px; font-size: 16px; color: var(--accent); }
+.rstats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.rstat { padding: 10px 12px; border-radius: 12px; background: var(--glass); border: 1.5px solid var(--glass-edge); }
+.rstat b { display: block; font-size: 24px; font-family: var(--font-display); }
+.rstat span { font-size: 13px; color: var(--ink-soft); }
+.rdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 12px; color: var(--ink-soft); }
+.rbar { height: 56px; display: flex; align-items: flex-end; justify-content: center; }
+.rbar i { display: block; width: 70%; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--accent); }
+.rtags { display: flex; flex-wrap: wrap; gap: 6px; }
+.rtags span { padding: 4px 10px; border-radius: 999px; background: var(--glass); border: 1.5px solid var(--glass-edge); font-size: 13.5px; }
+#reviewWin.flash { outline: 3px solid var(--accent); outline-offset: 2px; }
 .two { display: grid; grid-template-columns: 1fr; gap: 10px; }
 @media (min-width: 420px) { .two { grid-template-columns: 1fr 1fr; } }
 .lbl { font-family: var(--font-mono); font-size: 18px; color: var(--ink-soft); letter-spacing: 0.05em; }
@@ -653,6 +665,24 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
   <main>
     <!-- TODAY -->
     <section id="view-today" class="view">
+      <div id="reviewWin" class="win" hidden>
+        <div class="bar"><span>week_review.txt</span><span id="reviewRange"></span></div>
+        <div class="body stack-g">
+          <div id="reviewStats" class="rstats"></div>
+          <div id="reviewTop"></div>
+          <div id="reviewDays"></div>
+          <form id="reviewForm" class="stack">
+            <label class="lbl" for="rv1">where did my time actually go?</label>
+            <textarea id="rv1" class="field" rows="2" maxlength="600"></textarea>
+            <label class="lbl" for="rv2">what do i want more of next week?</label>
+            <textarea id="rv2" class="field" rows="2" maxlength="600"></textarea>
+            <label class="lbl" for="rv3">one thing i'm dropping</label>
+            <textarea id="rv3" class="field" rows="2" maxlength="600"></textarea>
+            <button id="reviewSave" class="btn wide" type="submit">save my review · +20 ✦</button>
+          </form>
+        </div>
+      </div>
+
       <div class="win">
         <div class="bar"><span id="charBar">lumi.exe</span><span id="lvlName"></span></div>
         <div class="body charbody">
@@ -675,6 +705,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
         <div class="bar"><span>right_now.exe</span><span id="nowClock"></span></div>
         <form id="logForm" class="body">
           <label class="sr" for="logText">What are you doing right now?</label>
+          <p id="gapNote" class="gapnote mono" hidden></p>
           <input id="logText" class="field" type="text" autocomplete="off" enterkeyhint="done" placeholder="what am i doing right now?">
           <div id="moods" class="moods" role="group" aria-label="How do you feel right now"></div>
           <button class="btn wide" type="submit">log this moment · +2 ✦</button>
@@ -876,7 +907,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
         <div class="bar"><span>badges.dat</span><span id="badgeCount"></span></div>
         <div class="body">
           <div id="badgeGrid" class="badges"></div>
-          <p class="fine">Stardust: claim daily (+10, more on a streak) · log a moment +2 (+1 with a mood) · 3-min visualisation +15 · habit tick +5 · power question +5 · finished goal +50 · guided practice +10 · book chapter +20.</p>
+          <p class="fine">Stardust: claim daily (+10, more on a streak) · log a moment +2 (+1 with a mood) · 3-min visualisation +15 · habit tick +5 · power question +5 · finished goal +50 · guided practice +10 · book chapter +20 · weekly review +20.</p>
         </div>
       </div>
 
@@ -1448,6 +1479,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
     if (d.viz) p += 15;
     p += Math.min(15, d.answers.length * 5);
     p += Math.min(20, Object.keys(d.practices || {}).length * 10);
+    if (d.review) p += 20;
     return p;
   }
   function claimedOn(k) { return !!(days[k] && days[k].claimed); }
@@ -1972,7 +2004,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
   var lastLevel = null, seenMem = null, lastSlot = null, qOverride = null, imOverride = null;
   function renderAll() {
     var sc = score();
-    renderHud(sc); renderChar(sc); renderTimeline(); renderHabitsToday(); renderTrend(); renderNextCd();
+    renderHud(sc); renderChar(sc); renderTimeline(); renderGap(); renderReview(); renderHabitsToday(); renderTrend(); renderNextCd();
     renderDecks(); renderBoard(); renderMind(); renderGoals(); renderHabitList(); renderCountdowns(); renderBadges(sc); renderSettings();
     var idn = $("#identity"); if (document.activeElement !== idn) idn.value = state.identity || "";
     tTick(); cdTick();
@@ -2009,6 +2041,73 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
     var pct = Math.min(100, ((sc.total - lv.cur) / (lv.nxt - lv.cur)) * 100);
     $("#xpFill").style.width = pct.toFixed(1) + "%";
     $("#xpText").textContent = "today +" + sc.today + " ✦ · " + (lv.nxt - sc.total) + " to lv " + (lv.n + 1) + " · login streak " + sc.login;
+  }
+
+  /* ---- 20-minute check-ins + saturday review ---- */
+  var PING_START = 9, PING_END = 21, reviewForced = false;
+  function renderGap() {
+    var n = $("#gapNote"), now = new Date(), hr = now.getHours();
+    var list = days[todayKey()] ? days[todayKey()].moments : [];
+    var last = 0; list.forEach(function (m) { if (m.t > last) last = m.t; });
+    var since = last ? now - last : null;
+    if (hr < PING_START || hr >= PING_END) { n.hidden = true; return; }
+    if (!last) { n.textContent = "no check-ins yet today · start the log"; n.hidden = false; return; }
+    if (since < 20 * 60000) { n.hidden = true; return; }
+    n.textContent = "last check-in " + fmtGap(since).slice(1) + " ago · what happened since " + fmtTime(last) + "?";
+    n.hidden = false;
+  }
+  var STOP = "i,im,i'm,a,an,the,to,and,or,of,on,in,at,for,with,my,me,is,it,its,was,be,been,just,still,doing,did,do,some,this,that,then,from,about,up,out,so,now,bit,got,get,going,go,more,had,have,am,are,not,no,into,by,as,we,her,his,him,she,he,they,them,all,very,really,again,little".split(",");
+  function weekKeys() { var out = []; for (var i = 6; i >= 0; i--) out.push(dkey(addDays(new Date(), -i))); return out; }
+  function renderReview() {
+    var w = $("#reviewWin"), dow = new Date().getDay();
+    var show = reviewForced || dow === 6 || dow === 0;
+    w.hidden = !show; if (!show) return;
+    var keys = weekKeys();
+    $("#reviewRange").textContent = parseKey(keys[0]).toLocaleDateString([], { day: "numeric", month: "short" }) + " – today";
+    var moments = [], logged = 0, slotsHit = 0, slotsAll = 0, moodSum = 0, moodN = 0, ticks = 0, perDay = [];
+    keys.forEach(function (k, idx) {
+      var d = days[k], ms = d ? d.moments : [];
+      perDay.push(ms.length);
+      if (ms.length) logged++;
+      ms.forEach(function (m) { moments.push(m); if (m.mood) { moodSum += m.mood; moodN++; } });
+      if (d) Object.keys(d.habits).forEach(function (h) { if (d.habits[h]) ticks++; });
+      var base = parseKey(k), isToday = idx === keys.length - 1, nowM = new Date();
+      var hit = {};
+      ms.forEach(function (m) { var t = new Date(m.t), mins = t.getHours() * 60 + t.getMinutes(); if (mins >= PING_START * 60 && mins < PING_END * 60) hit[Math.floor((mins - PING_START * 60) / 20)] = 1; });
+      var maxSlot = (PING_END - PING_START) * 3;
+      if (isToday) { var nm = nowM.getHours() * 60 + nowM.getMinutes(); maxSlot = Math.max(0, Math.min(maxSlot, Math.floor((nm - PING_START * 60) / 20) + 1)); }
+      slotsAll += maxSlot; slotsHit += Object.keys(hit).filter(function (x) { return +x < maxSlot; }).length;
+    });
+    var cov = slotsAll ? Math.round(slotsHit / slotsAll * 100) : 0;
+    var avg = moodN ? MOODS[Math.round(moodSum / moodN) - 1] : null;
+    function stat(v, l) { return h("div", { class: "rstat" }, h("b", { text: String(v) }), h("span", { text: l })); }
+    $("#reviewStats").replaceChildren(
+      stat(moments.length, "check-ins this week"),
+      stat(cov + "%", "of 20-min slots logged (9am–9pm)"),
+      stat(avg ? avg.emoji + " " + avg.name : "—", "average feeling"),
+      stat(ticks, "habit ticks"));
+    var freq = {};
+    moments.forEach(function (m) { (m.text || "").toLowerCase().replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).forEach(function (wd) { if (wd.length > 2 && STOP.indexOf(wd) < 0) freq[wd] = (freq[wd] || 0) + 1; }); });
+    var top = Object.keys(freq).sort(function (a, b) { return freq[b] - freq[a]; }).slice(0, 8);
+    $("#reviewTop").replaceChildren(
+      h("label", { class: "lbl", text: "what showed up most" }),
+      top.length ? h("div", { class: "rtags" }, top.map(function (t) { return h("span", { text: t + " ×" + freq[t] }); })) : h("p", { class: "fine", text: "Log a few moments this week and your patterns show up here." }));
+    var mx = Math.max.apply(null, perDay.concat([1]));
+    $("#reviewDays").replaceChildren(h("div", { class: "rdays" }, keys.map(function (k, i) {
+      return h("div", {}, h("div", { class: "rbar" }, h("i", { style: "height:" + Math.round(perDay[i] / mx * 100) + "%" })),
+        h("div", { text: parseKey(k).toLocaleDateString([], { weekday: "narrow" }) }), h("div", { class: "mono", text: String(perDay[i]) }));
+    })));
+    var rv = days[todayKey()] && days[todayKey()].review;
+    ["rv1", "rv2", "rv3"].forEach(function (id, i) { var t = $("#" + id); if (document.activeElement !== t && rv) t.value = rv["a" + (i + 1)] || ""; });
+    $("#reviewSave").textContent = rv ? "update my review ✓" : "save my review · +20 ✦";
+  }
+  function saveReview() {
+    var a = [$("#rv1").value.trim(), $("#rv2").value.trim(), $("#rv3").value.trim()];
+    if (!a[0] && !a[1] && !a[2]) { toast("Answer at least one question."); return; }
+    var k = todayKey(), d = cloneDay(k), first = !d.review;
+    d.review = { a1: a[0], a2: a[1], a3: a[2], t: Date.now() };
+    days[k] = d; saveDay(k); renderAll();
+    toast(first ? "Week reviewed · +20 ✦" : "Review updated.");
   }
 
   function renderTimeline() {
@@ -2359,7 +2458,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
 
   /* ================= routing ================= */
   var VIEWS = ["today", "visualisation", "mind", "more"];
-  var ALIAS = { board: "visualisation", goals: "more", countdown: "more" };
+  var ALIAS = { board: "visualisation", goals: "more", countdown: "more", log: "today", review: "today" };
   var currentView = "today";
   function route() {
     var v = location.hash.slice(1);
@@ -2370,6 +2469,13 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
       $("#tab-" + n).setAttribute("aria-current", n === currentView ? "page" : "false");
     });
     window.scrollTo(0, 0);
+    var raw = location.hash.slice(1);
+    if (raw === "log") {
+      setTimeout(function () { var i = $("#logText"); i.scrollIntoView({ block: "center" }); try { i.focus(); } catch (e) {} }, 120);
+    } else if (raw === "review") {
+      reviewForced = true; renderReview();
+      setTimeout(function () { var w = $("#reviewWin"); w.scrollIntoView({ block: "start" }); w.classList.add("flash"); setTimeout(function () { w.classList.remove("flash"); }, 1600); }, 120);
+    }
   }
 
   /* ================= wiring ================= */
@@ -2411,6 +2517,8 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
       input.value = ""; pickedMood = 0; $$("#moods .orb").forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
       renderAll();
     });
+    $("#reviewForm").addEventListener("submit", function (e) { e.preventDefault(); saveReview(); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) { renderGap(); if (location.hash === "#log") route(); } });
     $("#identity").addEventListener("change", function (e) { state.identity = e.target.value.trim(); saveState(); });
     $("#claimBtn").addEventListener("click", claim);
     $("#claimPill").addEventListener("click", claim);
@@ -2597,6 +2705,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
     var d = new Date();
     $("#dateLine").textContent = d.toLocaleDateString([], { weekday: "short", day: "2-digit", month: "short" }).toUpperCase();
     $("#nowClock").textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    renderGap();
     if (slotIndex() !== lastSlot) renderMind(); else $("#ideaNext").textContent = "next in " + fmtLeft(msToNextSlot());
     var k = todayKey();
     if (clock.day && clock.day !== k) renderAll();
