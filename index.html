@@ -306,6 +306,27 @@ select.field { appearance: auto; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 form.stack { display: grid; gap: 10px; }
 .stack-g { display: grid; gap: 14px; }
+.qchips { margin: 10px 0 2px; }
+.qchips .chip { font-size: 14px; }
+.when { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; margin: 6px 0 10px; }
+.when .lbl { margin: 0; }
+.dayblock { border-bottom: 1.5px solid var(--line); padding: 8px 0; }
+.dayblock:last-child { border-bottom: 0; }
+.dayblock summary { cursor: pointer; display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+.dayblock summary span:last-child { color: var(--ink-soft); font-size: 13.5px; }
+.dayblock .moment { padding: 6px 0; }
+.wk { border: 1.5px solid var(--glass-edge); border-radius: 14px; padding: 12px; display: grid; gap: 10px; margin-bottom: 10px; background: var(--glass); }
+.wk h3 { margin: 0; font-size: 16px; font-family: var(--font-display); }
+.wk .rstat b { font-size: 20px; }
+.delta { font-size: 12.5px; margin-left: 4px; }
+.delta.up { color: #3f9a73; } .delta.down { color: #c0587a; }
+.insights { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14.5px; }
+.wk .ans { margin: 0; font-size: 14px; } .wk .ans b { font-weight: 600; }
+.sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.app { position: relative; z-index: 1; }
+.shoot { position: absolute; width: 110px; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.95)); box-shadow: 0 0 6px rgba(255,255,255,.8); transform: rotate(var(--a)); opacity: 0; animation: shoot var(--d) ease-out forwards; }
+.shoot::after { content: ""; position: absolute; right: -2px; top: -1.5px; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px 2px rgba(255,255,255,.9); }
+@keyframes shoot { 0% { opacity: 0; translate: 0 0; } 12% { opacity: .9; } 100% { opacity: 0; translate: var(--dx) var(--dy); } }
 .gapnote { margin: 0 0 8px; font-size: 16px; color: var(--accent); }
 .rstats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .rstat { padding: 10px 12px; border-radius: 12px; background: var(--glass); border: 1.5px solid var(--glass-edge); }
@@ -650,6 +671,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
 <body>
 
 
+<div id="sky" class="sky" aria-hidden="true"></div>
 <div class="app">
   <header class="hud">
     <span id="dateLine" class="mono"></span>
@@ -678,7 +700,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
             <textarea id="rv2" class="field" rows="2" maxlength="600"></textarea>
             <label class="lbl" for="rv3">one thing i'm dropping</label>
             <textarea id="rv3" class="field" rows="2" maxlength="600"></textarea>
-            <button id="reviewSave" class="btn wide" type="submit">save my review · +20 ✦</button>
+            <button id="reviewSave" class="btn wide" type="submit">save my review · +15 ✦</button>
           </form>
         </div>
       </div>
@@ -707,8 +729,13 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
           <label class="sr" for="logText">What are you doing right now?</label>
           <p id="gapNote" class="gapnote mono" hidden></p>
           <input id="logText" class="field" type="text" autocomplete="off" enterkeyhint="done" placeholder="what am i doing right now?">
+          <div id="quickChips" class="chips qchips" role="group" aria-label="Log again with one tap"></div>
           <div id="moods" class="moods" role="group" aria-label="How do you feel right now"></div>
-          <button class="btn wide" type="submit">log this moment · +2 ✦</button>
+          <div class="when">
+            <label class="lbl" for="logWhen">when</label>
+            <select id="logWhen" class="field"></select>
+          </div>
+          <button class="btn wide" type="submit">log this moment · +1 ✦</button>
         </form>
       </div>
 
@@ -802,7 +829,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
           <p class="try"><span class="mono">this week</span><span id="pathTask"></span></p>
           <div class="xp" aria-hidden="true"><div id="pathFill" class="xp-fill"></div></div>
           <div class="btnrow">
-            <button id="pathDone" class="btn" type="button">chapter done · +20 ✦</button>
+            <button id="pathDone" class="btn" type="button">chapter done · +10 ✦</button>
           </div>
           <p class="fine">One chapter a week: read it in your copy, do the task, then mark it done. Summaries are in my own words.</p>
           <details><summary>all 15 chapters</summary><div id="pathAll"></div></details>
@@ -810,7 +837,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
       </div>
 
       <div class="win">
-        <div class="bar"><span>practices.exe</span><span>+10 ✦</span></div>
+        <div class="bar"><span>practices.exe</span><span>+5 ✦ once a day</span></div>
         <div class="body" id="pracList"></div>
       </div>
 
@@ -831,7 +858,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
       </div>
 
       <div class="win">
-        <div class="bar"><span>power_question.exe</span><span>+5 ✦</span></div>
+        <div class="bar"><span>power_question.exe</span><span>+3 ✦ · 2 a day</span></div>
         <div class="body">
           <p id="qText" class="q"></p>
           <label class="sr" for="qAns">Your answer</label>
@@ -857,6 +884,36 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
 
     <!-- MORE -->
     <section id="view-more" class="view" hidden>
+      <div class="win" id="logsWin">
+        <div class="bar"><span>all_logs.txt</span><span id="allLogCount"></span></div>
+        <div class="body stack-g">
+          <label class="sr" for="logSearch">Search your logs</label>
+          <input id="logSearch" class="field" type="search" autocomplete="off" placeholder="search every entry: reels, gym, call...">
+          <div id="allLogs"></div>
+          <button id="allLogsMore" class="btn ghost small" type="button" hidden>show older days</button>
+        </div>
+      </div>
+
+      <div class="win" id="weeksWin">
+        <div class="bar"><span>weekly_reviews.txt</span><span id="weeksCount"></span></div>
+        <div class="body stack-g">
+          <p class="fine">Each week runs Sunday to Saturday. Numbers compare with the week before.</p>
+          <div id="weeksList"></div>
+        </div>
+      </div>
+
+      <div class="win">
+        <div class="bar"><span>quick_log.shortcut</span></div>
+        <div class="body stack-g">
+          <p class="fine">Log without opening the app, even with no internet. An iPhone Shortcut writes each entry to a text file. Bring them in here when you open the app.</p>
+          <div class="btnrow">
+            <button id="inboxBtn" class="btn small" type="button">import from my log file</button>
+          </div>
+          <input id="inboxInput" type="file" accept=".txt,text/plain" hidden>
+          <p id="inboxLast" class="fine"></p>
+        </div>
+      </div>
+
       <div class="win">
         <div class="bar"><span>dates.cal</span></div>
         <div class="body">
@@ -878,7 +935,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
       </div>
 
       <div class="win">
-        <div class="bar"><span>goals.txt</span><span>+50 ✦ each</span></div>
+        <div class="bar"><span>goals.txt</span><span>+30 ✦ each</span></div>
         <div class="body">
           <form id="goalForm" class="stack">
             <label class="sr" for="goalTitle">Goal</label>
@@ -892,11 +949,11 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
       </div>
 
       <div class="win">
-        <div class="bar"><span>habits.cfg</span><span>+5 ✦ a tick</span></div>
+        <div class="bar"><span>habits.cfg</span><span>+3 ✦ a tick</span></div>
         <div class="body">
           <form id="habitForm" class="stack">
             <label class="sr" for="habitName">Habit</label>
-            <input id="habitName" class="field" type="text" maxlength="80" autocomplete="off" placeholder="add a daily habit (the 3-min timer is built in)" required>
+            <input id="habitName" class="field" type="text" maxlength="80" autocomplete="off" placeholder="add a daily habit" required>
             <button class="btn" type="submit">add habit</button>
           </form>
           <div id="habitList"></div>
@@ -907,7 +964,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
         <div class="bar"><span>badges.dat</span><span id="badgeCount"></span></div>
         <div class="body">
           <div id="badgeGrid" class="badges"></div>
-          <p class="fine">Stardust: claim daily (+10, more on a streak) · log a moment +2 (+1 with a mood) · 3-min visualisation +15 · habit tick +5 · power question +5 · finished goal +50 · guided practice +10 · book chapter +20 · weekly review +20.</p>
+          <p class="fine">Stardust is hard to get on purpose. Daily claim +2 (slowly up to +8 on a long streak) · each log +1 (max 12 a day) · log 3 of every 4 check-ins between 9 am and 9 pm +10 · habit tick +3 · power question +3 (2 a day) · one guided practice +5 · weekly review +15 · book chapter +10 · finished goal +30. Levels get further apart as you climb.</p>
         </div>
       </div>
 
@@ -1246,8 +1303,9 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
     { id: "login-3", name: "3-day streak", desc: "claim 3 days in a row", test: function (s) { return s.login >= 3; } },
     { id: "login-7", name: "7-day streak", desc: "claim 7 days in a row", test: function (s) { return s.login >= 7; } },
     { id: "login-30", name: "30-day streak", desc: "claim 30 days in a row", test: function (s) { return s.login >= 30; } },
-    { id: "viz-1", name: "first show", desc: "finish one 3-minute visualisation", test: function (s) { return s.vizDays >= 1; } },
-    { id: "viz-21", name: "21 days of pictures", desc: "visualise on 21 different days", test: function (s) { return s.vizDays >= 21; } },
+    { id: "cover-1", name: "full day", desc: "log 3 of every 4 check-ins in a day", test: function (s) { return s.coverDays >= 1; } },
+    { id: "cover-7", name: "7 full days", desc: "log a full day 7 times", test: function (s) { return s.coverDays >= 7; } },
+    { id: "review-4", name: "4 reviews", desc: "review 4 weeks", test: function (s) { return s.reviews >= 4; } },
     { id: "board-1", name: "first picture", desc: "add a picture to a slideshow", test: function (s) { return s.media >= 1; } },
     { id: "answers-10", name: "big questions", desc: "answer 10 power questions", test: function (s) { return s.answers >= 10; } },
     { id: "goal-1", name: "goal getter", desc: "finish a goal", test: function (s) { return s.goalsDone >= 1; } },
@@ -1469,41 +1527,50 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
   }
 
   /* ================= scoring ================= */
+  /* points are deliberately scarce: the log only pays when you keep showing up all day */
+  var PTS = { claimMax: 8, moment: 1, momentCap: 12, cover: 10, habit: 3, answer: 3, answerCap: 2, practice: 5, practiceCap: 1, review: 15, goal: 30, chapter: 10 };
+  function claimPts(streak) { return Math.min(PTS.claimMax, 2 + Math.floor((streak - 1) / 2)); }
   function dayPts(d) {
     var p = 0;
-    if (d.claimed) p += +d.claimed.pts || 0;
-    var m = 0;
-    d.moments.forEach(function (x) { m += 2 + (x.mood ? 1 : 0); });
-    p += Math.min(30, m);
-    Object.keys(d.habits).forEach(function (k) { if (d.habits[k]) p += 5; });
-    if (d.viz) p += 15;
-    p += Math.min(15, d.answers.length * 5);
-    p += Math.min(20, Object.keys(d.practices || {}).length * 10);
-    if (d.review) p += 20;
+    if (d.claimed) p += claimPts(+d.claimed.streak || 1);
+    p += Math.min(PTS.momentCap, d.moments.length * PTS.moment);
+    if (slotCoverage(d) >= 0.75) p += PTS.cover;
+    Object.keys(d.habits).forEach(function (k) { if (d.habits[k]) p += PTS.habit; });
+    p += Math.min(PTS.answerCap, d.answers.length) * PTS.answer;
+    p += Math.min(PTS.practiceCap, Object.keys(d.practices || {}).length) * PTS.practice;
+    if (d.review) p += PTS.review;
     return p;
+  }
+  /* share of 20-minute slots between 9am and 9pm that have a log (whole day; today counts up to now) */
+  function slotCoverage(d) {
+    var hit = {}, max = (PING_END - PING_START) * 3;
+    (d.moments || []).forEach(function (m) { var t = new Date(m.t), mins = t.getHours() * 60 + t.getMinutes(); if (mins >= PING_START * 60 && mins < PING_END * 60) { var sl = Math.floor((mins - PING_START * 60) / 20); if (sl < max) hit[sl] = 1; } });
+    return Object.keys(hit).length / max;
   }
   function claimedOn(k) { return !!(days[k] && days[k].claimed); }
   function vizOn(k) { return !!(days[k] && days[k].viz); }
   function runEnding(date, test) { var n = 0, d = new Date(date); while (n < 1000 && test(dkey(d))) { n++; d = addDays(d, -1); } return n; }
   function liveStreak(test) { var t = new Date(); return test(dkey(t)) ? runEnding(t, test) : runEnding(addDays(t, -1), test); }
   function score() {
-    var s = { total: 0, today: 0, moments: 0, login: liveStreak(claimedOn), vizDays: 0, media: 0, answers: 0, goalsDone: 0 };
+    var s = { total: 0, today: 0, moments: 0, login: liveStreak(claimedOn), vizDays: 0, coverDays: 0, reviews: 0, media: 0, answers: 0, goalsDone: 0 };
     var tk = todayKey();
     Object.keys(days).forEach(function (k) {
       var d = days[k], p = dayPts(d);
       s.total += p; if (k === tk) s.today = p;
       s.moments += d.moments.length; s.answers += d.answers.length;
       if (d.viz) s.vizDays++;
+      if (slotCoverage(d) >= 0.75) s.coverDays++;
+      if (d.review) s.reviews++;
     });
-    state.goals.forEach(function (g) { if (g.done) { s.total += 50; s.goalsDone++; } });
-    PATH.forEach(function (c) { if (state.path[c.n]) s.total += 20; });
+    state.goals.forEach(function (g) { if (g.done) { s.total += PTS.goal; s.goalsDone++; } });
+    PATH.forEach(function (c) { if (state.path[c.n]) s.total += PTS.chapter; });
     state.decks.forEach(function (dk) { s.media += dk.items.length; });
     return s;
   }
   function levelOf(total) {
     var n = 1;
-    while (total >= 25 * n * (n + 1)) n++;
-    return { n: n, cur: 25 * n * (n - 1), nxt: 25 * n * (n + 1), title: LEVELS[Math.min(n - 1, LEVELS.length - 1)] };
+    while (total >= 75 * n * (n + 1)) n++;
+    return { n: n, cur: 75 * n * (n - 1), nxt: 75 * n * (n + 1), title: LEVELS[Math.min(n - 1, LEVELS.length - 1)] };
   }
 
   /* ================= character ================= */
@@ -1588,9 +1655,9 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
   }
 
   /* ================= actions ================= */
-  function logMoment(text, mood) {
+  function logMoment(text, mood, at) {
     var k = todayKey(), d = cloneDay(k);
-    d.moments.push({ id: uid(), t: Date.now(), text: text, mood: mood || 0 });
+    d.moments.push({ id: uid(), t: at || Date.now(), text: text, mood: mood || 0 });
     days[k] = d; saveDay(k);
   }
   function removeMoment(k, id) {
@@ -1608,12 +1675,12 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
     var k = todayKey();
     if (claimedOn(k)) return;
     var streak = runEnding(addDays(new Date(), -1), claimedOn) + 1;
-    var pts = 10 + Math.min(20, (streak - 1) * 2);
+    var pts = claimPts(streak);
     var d = cloneDay(k);
     d.claimed = { t: Date.now(), pts: pts, streak: streak };
     days[k] = d; saveDay(k);
     renderAll(); burst();
-    say("+" + pts + " stardust. login streak: " + streak + (streak === 1 ? " day" : " days") + "." + (streak > 1 ? " the bonus grows every day you show up." : " come back tomorrow for a bonus."), "happy");
+    say("+" + pts + " stardust. login streak: " + streak + (streak === 1 ? " day" : " days") + "." + (streak > 1 ? " the bonus grows slowly while the streak holds." : " come back tomorrow for a bonus."), "happy");
   }
 
   /* ================= media ================= */
@@ -1622,13 +1689,13 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
     if (picCache[item.id]) { el.src = picCache[item.id]; return; }
     backend.getPic(item.id).then(function (data) { if (data) { picCache[item.id] = data; el.src = data; } }).catch(function () {});
   }
-  async function shrink(file, max, q) {
+  async function shrink(file, max, q, type) {
     var bmp = await createImageBitmap(file);
     var r = Math.min(1, max / Math.max(bmp.width, bmp.height));
     var c = document.createElement("canvas");
     c.width = Math.max(1, Math.round(bmp.width * r)); c.height = Math.max(1, Math.round(bmp.height * r));
     c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-    return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error("encode")); }, "image/jpeg", q); });
+    return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error("encode")); }, type || "image/jpeg", q); });
   }
   function toDataURL(blob) {
     return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = rej; fr.readAsDataURL(blob); });
@@ -1801,7 +1868,9 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
       if (!C) return null;
       try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
       try { AC = new C(); } catch (e) { return null; }
-      master = AC.createGain(); master.gain.value = volFor(); master.connect(AC.destination);
+      var comp = AC.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.3;
+      var post = AC.createGain(); post.gain.value = 1.4; comp.connect(post); post.connect(AC.destination);
+      master = AC.createGain(); master.gain.value = volFor(); master.connect(comp);
       bus = AC.createGain(); bus.gain.value = 1; bus.connect(master);
       delayIn = AC.createGain(); delayIn.gain.value = 1;
       var dl = AC.createDelay(1); dl.delayTime.value = 0.3;
@@ -1822,7 +1891,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
     if (AC.state === "suspended") AC.resume().catch(function () {});
     return AC;
   }
-  function volFor() { return Math.max(0, Math.min(1, +state.music.vol)) * 0.6; }
+  function volFor() { return Math.max(0, Math.min(1, +state.music.vol)) * 1.8; }
   function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function voice(type, m, t, dur, g, send, cutoff) {
     var o = AC.createOscillator(); o.type = type; o.frequency.value = mtof(m);
@@ -1967,7 +2036,6 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
   }
   var primed = false;
   function unlock(ev) {
-    if (ev && ev.type === "pointerdown" && ev.pointerType === "touch") return;
     gestured = true;
     var c = audioCtx();
     if (c && !primed) { try { var sb = c.createBufferSource(); sb.buffer = c.createBuffer(1, 1, 22050); sb.connect(c.destination); sb.start(0); primed = true; } catch (e) {} }
@@ -2004,7 +2072,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
   var lastLevel = null, seenMem = null, lastSlot = null, qOverride = null, imOverride = null;
   function renderAll() {
     var sc = score();
-    renderHud(sc); renderChar(sc); renderTimeline(); renderGap(); renderReview(); renderHabitsToday(); renderTrend(); renderNextCd();
+    renderHud(sc); renderChar(sc); renderTimeline(); renderGap(); renderQuick(); renderReview(); renderAllLogs(); renderWeeks(); renderHabitsToday(); renderTrend(); renderNextCd();
     renderDecks(); renderBoard(); renderMind(); renderGoals(); renderHabitList(); renderCountdowns(); renderBadges(sc); renderSettings();
     var idn = $("#identity"); if (document.activeElement !== idn) idn.value = state.identity || "";
     tTick(); cdTick();
@@ -2037,10 +2105,181 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
     var streak = runEnding(addDays(new Date(), -1), claimedOn) + 1;
     var cb = $("#claimBtn");
     cb.hidden = !(ready.days && !claimed);
-    cb.textContent = "claim +" + (10 + Math.min(20, (streak - 1) * 2)) + " ✦" + (streak > 1 ? " · day " + streak : "");
+    cb.textContent = "claim +" + claimPts(streak) + " ✦" + (streak > 1 ? " · day " + streak : "");
     var pct = Math.min(100, ((sc.total - lv.cur) / (lv.nxt - lv.cur)) * 100);
     $("#xpFill").style.width = pct.toFixed(1) + "%";
     $("#xpText").textContent = "today +" + sc.today + " ✦ · " + (lv.nxt - sc.total) + " to lv " + (lv.n + 1) + " · login streak " + sc.login;
+  }
+
+  /* ---- quick log: repeat chips + when-picker ---- */
+  function topActivities(n) {
+    var cnt = {}, last = {};
+    Object.keys(days).forEach(function (k) { days[k].moments.forEach(function (m) { var t = (m.text || "").trim(); if (!t) return; var key = t.toLowerCase(); cnt[key] = (cnt[key] || 0) + 1; if (!last[key] || m.t > last[key].t) last[key] = { t: m.t, text: t }; }); });
+    return Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || last[b].t - last[a].t; }).slice(0, n).map(function (k) { return last[k].text; });
+  }
+  function renderQuick() {
+    var box = $("#quickChips"); box.replaceChildren();
+    var list = (days[todayKey()] ? days[todayKey()].moments : []).slice().sort(function (a, b) { return b.t - a.t; });
+    var seen = {}, chips = [];
+    if (list[0] && list[0].text) { chips.push({ label: "↻ still: " + list[0].text, text: list[0].text }); seen[list[0].text.toLowerCase()] = 1; }
+    topActivities(8).forEach(function (t) { if (!seen[t.toLowerCase()] && chips.length < 6) { seen[t.toLowerCase()] = 1; chips.push({ label: t, text: t }); } });
+    chips.forEach(function (c) { box.append(h("button", { class: "chip", type: "button", onclick: function () { $("#logText").value = c.text; $("#logText").focus(); } }, c.label)); });
+    box.hidden = !chips.length;
+    // when-picker: now + every missed 20-min slot today
+    var sel = $("#logWhen"), keep = sel.value; sel.replaceChildren(h("option", { value: "now", text: "right now" }));
+    var now = new Date(), today = parseKey(todayKey()), d = days[todayKey()], hit = {};
+    (d ? d.moments : []).forEach(function (m) { var t = new Date(m.t); hit[t.getHours() * 3 + Math.floor(t.getMinutes() / 20)] = 1; });
+    for (var mins = PING_START * 60; mins < PING_END * 60; mins += 20) {
+      var at = new Date(today); at.setHours(0, mins, 0, 0);
+      if (at > now - 20 * 60000) break;
+      if (!hit[Math.floor(mins / 20)]) sel.append(h("option", { value: String(at.getTime()), text: "missed " + fmtTime(at.getTime()) }));
+    }
+    sel.value = Array.prototype.some.call(sel.options, function (o) { return o.value === keep; }) ? keep : "now";
+  }
+
+  /* ---- shooting stars ---- */
+  function shootingStars() {
+    if (REDUCED) return;
+    var sky = $("#sky");
+    function one() {
+      if (!document.hidden) {
+        var st = document.createElement("span"); st.className = "shoot";
+        var w = window.innerWidth, hgt = window.innerHeight, ang = 18 + Math.random() * 22, dist = 260 + Math.random() * 260;
+        st.style.left = (Math.random() * w * 0.9 - 60) + "px"; st.style.top = (Math.random() * hgt * 0.55) + "px";
+        st.style.setProperty("--a", ang + "deg");
+        st.style.setProperty("--dx", (Math.cos(ang * Math.PI / 180) * dist).toFixed(0) + "px");
+        st.style.setProperty("--dy", (Math.sin(ang * Math.PI / 180) * dist).toFixed(0) + "px");
+        st.style.setProperty("--d", (1.1 + Math.random() * 0.9).toFixed(2) + "s");
+        sky.append(st); setTimeout(function () { st.remove(); }, 2400);
+      }
+      setTimeout(one, 7000 + Math.random() * 11000);
+    }
+    setTimeout(one, 2500);
+  }
+
+  /* ---- all logs ---- */
+  var logDaysShown = 14;
+  function renderAllLogs() {
+    var q = ($("#logSearch").value || "").trim().toLowerCase(), box = $("#allLogs"); box.replaceChildren();
+    var keys = Object.keys(days).filter(function (k) { return days[k].moments.length; }).sort().reverse();
+    var total = 0; keys.forEach(function (k) { total += days[k].moments.length; });
+    $("#allLogCount").textContent = total + " entries";
+    var shown = 0, matched = 0;
+    keys.forEach(function (k) {
+      var ms = days[k].moments.slice().sort(function (a, b) { return a.t - b.t; });
+      if (q) ms = ms.filter(function (m) { return (m.text || "").toLowerCase().indexOf(q) >= 0 || (m.mood && MOODS[m.mood - 1].name.indexOf(q) >= 0); });
+      if (!ms.length) return;
+      matched++;
+      if (!q && shown >= logDaysShown) return;
+      shown++;
+      var moods = ms.filter(function (m) { return m.mood; }), avg = moods.length ? MOODS[Math.round(moods.reduce(function (a, m) { return a + m.mood; }, 0) / moods.length) - 1] : null;
+      var det = h("details", { class: "dayblock" },
+        h("summary", {}, h("span", { text: parseKey(k).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) }),
+          h("span", { text: ms.length + (ms.length === 1 ? " entry" : " entries") + (avg ? " · " + avg.emoji : "") + (q ? "" : " · " + Math.round(slotCoverage(days[k]) * 100) + "% covered") })),
+        ms.map(function (m, i) {
+          var md = m.mood ? MOODS[m.mood - 1] : null, gap = i > 0 ? fmtGap(m.t - ms[i - 1].t) : "";
+          return h("div", { class: "moment" },
+            h("div", { class: "stamp" }, fmtTime(m.t), gap ? h("small", { text: gap }) : null),
+            h("div", { class: "said" }, md ? h("span", { class: "em", title: md.name, text: md.emoji }) : null, h("span", { text: m.text || (md ? md.name : "") })),
+            twoTap("remove", function () { removeMoment(k, m.id); }));
+        }));
+      if (q || shown === 1) det.open = true;
+      box.append(det);
+    });
+    if (!matched) box.append(h("p", { class: "empty", text: q ? "Nothing matches that." : "No entries yet." }));
+    $("#allLogsMore").hidden = !!q || matched <= logDaysShown;
+  }
+
+  /* ---- weeks (Sun–Sat) ---- */
+  function weekStart(d) { var x = parseKey(dkey(d)); return addDays(x, -x.getDay()); }
+  function weekKeysFrom(start) { var out = []; for (var i = 0; i < 7; i++) out.push(dkey(addDays(start, i))); return out; }
+  function weekStats(keys) {
+    var tk = todayKey(), st = { moments: 0, slotsHit: 0, slotsAll: 0, moodSum: 0, moodN: 0, ticks: 0, perDay: [], words: {}, review: null, best: null, bestN: -1, am: 0, pm: 0, fullDays: 0 };
+    keys.forEach(function (k) {
+      if (k > tk) { st.perDay.push(null); return; }
+      var d = days[k] || { date: k, moments: [], habits: {} }, ms = d.moments;
+      st.perDay.push(ms.length); st.moments += ms.length;
+      if (ms.length > st.bestN) { st.bestN = ms.length; st.best = k; }
+      ms.forEach(function (m) {
+        if (m.mood) { st.moodSum += m.mood; st.moodN++; }
+        if (new Date(m.t).getHours() < 14) st.am++; else st.pm++;
+        (m.text || "").toLowerCase().replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).forEach(function (wd) { if (wd.length > 2 && STOP.indexOf(wd) < 0) st.words[wd] = (st.words[wd] || 0) + 1; });
+      });
+      Object.keys(d.habits).forEach(function (x) { if (d.habits[x]) st.ticks++; });
+      var max = (PING_END - PING_START) * 3, hit = {};
+      if (k === tk) { var n = new Date(), nm = n.getHours() * 60 + n.getMinutes(); max = Math.max(0, Math.min(max, Math.floor((nm - PING_START * 60) / 20) + 1)); }
+      ms.forEach(function (m) { var t = new Date(m.t), mins = t.getHours() * 60 + t.getMinutes(); if (mins >= PING_START * 60 && mins < PING_END * 60) { var sl = Math.floor((mins - PING_START * 60) / 20); if (sl < max) hit[sl] = 1; } });
+      st.slotsAll += max; st.slotsHit += Object.keys(hit).length;
+      if (slotCoverage(d) >= 0.75) st.fullDays++;
+      if (d.review) st.review = d.review;
+    });
+    st.cov = st.slotsAll ? Math.round(st.slotsHit / st.slotsAll * 100) : 0;
+    st.mood = st.moodN ? st.moodSum / st.moodN : 0;
+    st.top = Object.keys(st.words).sort(function (a, b) { return st.words[b] - st.words[a]; }).slice(0, 8);
+    return st;
+  }
+  function insightsFor(st, prev) {
+    var out = [];
+    if (!st.moments) return ["No entries this week yet. One log is enough to start the picture."];
+    if (prev && prev.moments) {
+      var dc = st.cov - prev.cov;
+      out.push(dc === 0 ? "Coverage held steady at " + st.cov + "%." : "You logged " + Math.abs(dc) + " points " + (dc > 0 ? "more" : "less") + " of your day than last week (" + prev.cov + "% → " + st.cov + "%).");
+      if (st.moodN && prev.moodN) { var dm = st.mood - prev.mood; if (Math.abs(dm) >= 0.3) out.push("Feelings ran " + (dm > 0 ? "lighter" : "heavier") + " than last week."); }
+      var newTop = st.top.filter(function (w) { return prev.top.indexOf(w) < 0; }).slice(0, 3);
+      if (newTop.length) out.push("New this week: " + newTop.join(", ") + ".");
+    }
+    if (st.best) out.push("Most logged day: " + parseKey(st.best).toLocaleDateString([], { weekday: "long" }) + " (" + st.bestN + ").");
+    if (st.am + st.pm >= 6) out.push(st.am > st.pm * 1.5 ? "Your logs thin out after 2 pm. Afternoons are where the gaps are." : st.pm > st.am * 1.5 ? "Mornings are your blind spot. Most logs come after 2 pm." : "Mornings and afternoons are logged about evenly.");
+    if (st.top[0]) out.push("\"" + st.top[0] + "\" came up most, " + st.words[st.top[0]] + " times.");
+    if (st.cov < 50) out.push("Under half your check-ins got logged. Try the one-tap chips when a reminder buzzes.");
+    return out;
+  }
+  function delta(a, b, unit) { if (b == null) return null; var d = Math.round((a - b) * 10) / 10; if (!d) return h("span", { class: "delta", text: "=" }); return h("span", { class: "delta " + (d > 0 ? "up" : "down"), text: (d > 0 ? "▲" : "▼") + Math.abs(d) + (unit || "") }); }
+  function statBox(v, l, dl) { return h("div", { class: "rstat" }, h("b", {}, String(v), dl), h("span", { text: l })); }
+  function renderWeeks() {
+    var box = $("#weeksList"); box.replaceChildren();
+    var keys = Object.keys(days).sort(); if (!keys.length) { box.append(h("p", { class: "empty", text: "Your first week shows up here." })); $("#weeksCount").textContent = ""; return; }
+    var first = weekStart(parseKey(keys[0])), cur = weekStart(new Date()), weeks = [];
+    for (var w = new Date(first); w <= cur; w = addDays(w, 7)) weeks.push(new Date(w));
+    var stats = weeks.map(function (w) { return weekStats(weekKeysFrom(w)); });
+    $("#weeksCount").textContent = weeks.length + (weeks.length === 1 ? " week" : " weeks");
+    for (var i = weeks.length - 1; i >= 0; i--) {
+      var st = stats[i], pv = i > 0 ? stats[i - 1] : null, wk = weeks[i];
+      var md = st.moodN ? MOODS[Math.round(st.mood) - 1] : null;
+      var title = wk.toLocaleDateString([], { day: "numeric", month: "short" }) + " – " + addDays(wk, 6).toLocaleDateString([], { day: "numeric", month: "short" }) + (i === weeks.length - 1 ? " · this week" : "");
+      var card = h("details", { class: "wk" },
+        h("summary", {}, h("h3", { text: title, style: "display:inline" }), h("span", { class: "fine", text: " · " + st.moments + " logs · " + st.cov + "%" + (st.review ? " · reviewed ✓" : "") })),
+        h("div", { class: "rstats" },
+          statBox(st.moments, i === weeks.length - 1 ? "check-ins so far" : "check-ins", i === weeks.length - 1 ? null : delta(st.moments, pv && pv.moments)),
+          statBox(st.cov + "%", "of 20-min slots logged", delta(st.cov, pv && pv.cov)),
+          statBox(md ? md.emoji + " " + md.name : "—", "average feeling", st.moodN && pv && pv.moodN ? delta(st.mood, pv.mood) : null),
+          statBox(st.fullDays + " · " + st.ticks, "full days · habit ticks", delta(st.fullDays, pv && pv.fullDays))),
+        h("ul", { class: "insights" }, insightsFor(st, pv).map(function (t) { return h("li", { text: t }); })),
+        st.top.length ? h("div", { class: "rtags" }, st.top.map(function (t) { return h("span", { text: t + " ×" + st.words[t] }); })) : null,
+        st.review ? h("div", { style: "display:grid;gap:6px" },
+          st.review.a1 ? h("p", { class: "ans" }, h("b", { text: "time went to: " }), st.review.a1) : null,
+          st.review.a2 ? h("p", { class: "ans" }, h("b", { text: "more of: " }), st.review.a2) : null,
+          st.review.a3 ? h("p", { class: "ans" }, h("b", { text: "dropping: " }), st.review.a3) : null) : null);
+      if (i === weeks.length - 1) card.open = true;
+      box.append(card);
+    }
+  }
+
+  /* ---- import from the Shortcut log file ---- */
+  async function importInbox(file) {
+    var text = await file.text(), added = 0, skipped = 0, touched = {};
+    text.split(/\r?\n/).forEach(function (line) {
+      var m = line.trim().match(/^(\d{4}-\d{2}-\d{2})[ T,]+(\d{1,2})[:.](\d{2})\s*[|\-–:]?\s*(.*)$/);
+      if (!m || !m[4].trim()) { if (line.trim()) skipped++; return; }
+      var at = parseKey(m[1]); at.setHours(+m[2], +m[3], 0, 0);
+      var k = m[1], d = touched[k] || cloneDay(k), t = at.getTime(), txt = m[4].trim();
+      if (d.moments.some(function (x) { return Math.abs(x.t - t) < 60000 && (x.text || "") === txt; })) return;
+      d.moments.push({ id: uid(), t: t, text: txt, mood: 0, src: "shortcut" }); touched[k] = d; added++;
+    });
+    Object.keys(touched).forEach(function (k) { days[k] = touched[k]; saveDay(k); });
+    lsSet("inbox", String(Date.now()));
+    renderAll();
+    toast(added ? "Imported " + added + (added === 1 ? " entry." : " entries.") + (skipped ? " Skipped " + skipped + " lines it couldn't read." : "") : "Nothing new in that file.");
   }
 
   /* ---- 20-minute check-ins + saturday review ---- */
@@ -2058,56 +2297,43 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
   }
   var STOP = "i,im,i'm,a,an,the,to,and,or,of,on,in,at,for,with,my,me,is,it,its,was,be,been,just,still,doing,did,do,some,this,that,then,from,about,up,out,so,now,bit,got,get,going,go,more,had,have,am,are,not,no,into,by,as,we,her,his,him,she,he,they,them,all,very,really,again,little".split(",");
   function weekKeys() { var out = []; for (var i = 6; i >= 0; i--) out.push(dkey(addDays(new Date(), -i))); return out; }
+  function reviewWeek() { var t = new Date(); return t.getDay() === 0 ? addDays(weekStart(t), -7) : weekStart(t); }
   function renderReview() {
     var w = $("#reviewWin"), dow = new Date().getDay();
     var show = reviewForced || dow === 6 || dow === 0;
     w.hidden = !show; if (!show) return;
-    var keys = weekKeys();
-    $("#reviewRange").textContent = parseKey(keys[0]).toLocaleDateString([], { day: "numeric", month: "short" }) + " – today";
-    var moments = [], logged = 0, slotsHit = 0, slotsAll = 0, moodSum = 0, moodN = 0, ticks = 0, perDay = [];
-    keys.forEach(function (k, idx) {
-      var d = days[k], ms = d ? d.moments : [];
-      perDay.push(ms.length);
-      if (ms.length) logged++;
-      ms.forEach(function (m) { moments.push(m); if (m.mood) { moodSum += m.mood; moodN++; } });
-      if (d) Object.keys(d.habits).forEach(function (h) { if (d.habits[h]) ticks++; });
-      var base = parseKey(k), isToday = idx === keys.length - 1, nowM = new Date();
-      var hit = {};
-      ms.forEach(function (m) { var t = new Date(m.t), mins = t.getHours() * 60 + t.getMinutes(); if (mins >= PING_START * 60 && mins < PING_END * 60) hit[Math.floor((mins - PING_START * 60) / 20)] = 1; });
-      var maxSlot = (PING_END - PING_START) * 3;
-      if (isToday) { var nm = nowM.getHours() * 60 + nowM.getMinutes(); maxSlot = Math.max(0, Math.min(maxSlot, Math.floor((nm - PING_START * 60) / 20) + 1)); }
-      slotsAll += maxSlot; slotsHit += Object.keys(hit).filter(function (x) { return +x < maxSlot; }).length;
-    });
-    var cov = slotsAll ? Math.round(slotsHit / slotsAll * 100) : 0;
-    var avg = moodN ? MOODS[Math.round(moodSum / moodN) - 1] : null;
-    function stat(v, l) { return h("div", { class: "rstat" }, h("b", { text: String(v) }), h("span", { text: l })); }
+    var start = reviewWeek(), keys = weekKeysFrom(start), st = weekStats(keys), pv = weekStats(weekKeysFrom(addDays(start, -7)));
+    $("#reviewRange").textContent = start.toLocaleDateString([], { day: "numeric", month: "short" }) + " – " + addDays(start, 6).toLocaleDateString([], { day: "numeric", month: "short" });
+    var md = st.moodN ? MOODS[Math.round(st.mood) - 1] : null, has = pv.moments > 0 ? pv : null;
     $("#reviewStats").replaceChildren(
-      stat(moments.length, "check-ins this week"),
-      stat(cov + "%", "of 20-min slots logged (9am–9pm)"),
-      stat(avg ? avg.emoji + " " + avg.name : "—", "average feeling"),
-      stat(ticks, "habit ticks"));
-    var freq = {};
-    moments.forEach(function (m) { (m.text || "").toLowerCase().replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).forEach(function (wd) { if (wd.length > 2 && STOP.indexOf(wd) < 0) freq[wd] = (freq[wd] || 0) + 1; }); });
-    var top = Object.keys(freq).sort(function (a, b) { return freq[b] - freq[a]; }).slice(0, 8);
+      statBox(st.moments, "check-ins this week", new Date().getDay() === 6 ? null : delta(st.moments, has && has.moments)),
+      statBox(st.cov + "%", "of 20-min slots logged (9am–9pm)", delta(st.cov, has && has.cov)),
+      statBox(md ? md.emoji + " " + md.name : "—", "average feeling", st.moodN && has && has.moodN ? delta(st.mood, has.mood) : null),
+      statBox(st.fullDays + " · " + st.ticks, "full days · habit ticks", delta(st.fullDays, has && has.fullDays)));
     $("#reviewTop").replaceChildren(
-      h("label", { class: "lbl", text: "what showed up most" }),
-      top.length ? h("div", { class: "rtags" }, top.map(function (t) { return h("span", { text: t + " ×" + freq[t] }); })) : h("p", { class: "fine", text: "Log a few moments this week and your patterns show up here." }));
-    var mx = Math.max.apply(null, perDay.concat([1]));
+      h("label", { class: "lbl", text: "what i noticed" }),
+      h("ul", { class: "insights" }, insightsFor(st, has).map(function (t) { return h("li", { text: t }); })),
+      st.top.length ? h("div", { class: "rtags", style: "margin-top:8px" }, st.top.map(function (t) { return h("span", { text: t + " ×" + st.words[t] }); })) : null);
+    var mx = Math.max.apply(null, st.perDay.map(function (x) { return x || 0; }).concat([1]));
     $("#reviewDays").replaceChildren(h("div", { class: "rdays" }, keys.map(function (k, i) {
-      return h("div", {}, h("div", { class: "rbar" }, h("i", { style: "height:" + Math.round(perDay[i] / mx * 100) + "%" })),
-        h("div", { text: parseKey(k).toLocaleDateString([], { weekday: "narrow" }) }), h("div", { class: "mono", text: String(perDay[i]) }));
+      var v = st.perDay[i];
+      return h("div", {}, h("div", { class: "rbar" }, h("i", { style: "height:" + Math.round((v || 0) / mx * 100) + "%" })),
+        h("div", { text: parseKey(k).toLocaleDateString([], { weekday: "narrow" }) }), h("div", { class: "mono", text: v == null ? "·" : String(v) }));
     })));
-    var rv = days[todayKey()] && days[todayKey()].review;
+    var rv = st.review;
     ["rv1", "rv2", "rv3"].forEach(function (id, i) { var t = $("#" + id); if (document.activeElement !== t && rv) t.value = rv["a" + (i + 1)] || ""; });
-    $("#reviewSave").textContent = rv ? "update my review ✓" : "save my review · +20 ✦";
+    $("#reviewSave").textContent = rv ? "update my review ✓" : "save my review · +" + PTS.review + " ✦";
   }
   function saveReview() {
     var a = [$("#rv1").value.trim(), $("#rv2").value.trim(), $("#rv3").value.trim()];
     if (!a[0] && !a[1] && !a[2]) { toast("Answer at least one question."); return; }
-    var k = todayKey(), d = cloneDay(k), first = !d.review;
+    var k = dkey(addDays(reviewWeek(), 6)); if (k > todayKey()) k = todayKey();
+    var wk = weekKeysFrom(reviewWeek()).filter(function (x) { return days[x] && days[x].review; });
+    var first = !wk.length; if (wk.length) k = wk[0];
+    var d = cloneDay(k);
     d.review = { a1: a[0], a2: a[1], a3: a[2], t: Date.now() };
     days[k] = d; saveDay(k); renderAll();
-    toast(first ? "Week reviewed · +20 ✦" : "Review updated.");
+    toast(first ? "Week reviewed · +" + PTS.review + " ✦" : "Review updated.");
   }
 
   function renderTimeline() {
@@ -2132,17 +2358,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
   }
   function renderHabitsToday() {
     var box = $("#habitsToday"); box.replaceChildren();
-    var tk = todayKey(), vs = liveStreak(vizOn), done = vizOn(tk);
-    var rb = h("div", { class: "ringbox" }, ringSVG(), h("span", { class: "ring-t", "data-tm": "" }));
-    box.append(h("div", { class: "viz" }, rb,
-      h("div", { class: "grow", style: "display:grid;gap:8px" },
-        h("div", { class: "title", text: "3-minute visualisation" + (done ? " ✓" : "") }),
-        h("p", { class: "cue", "data-cue": "" }),
-        h("div", { class: "btnrow" },
-          h("button", { id: "tGo", class: "btn small", type: "button", onclick: function () { tmr.running ? tPause() : tStart(false); } }, "start"),
-          h("button", { class: "btn ghost small", type: "button", onclick: function () { tStart(true); } }, "with my pictures"),
-          h("button", { class: "x", type: "button", onclick: tReset }, "reset")),
-        h("div", { class: "meta" }, pipsFor(vizOn), h("span", { text: vs >= 21 ? "21 of 21 ✓ keep going" : "day " + vs + " of 21" }), h("span", { text: done ? "+15 ✦ earned" : "+15 ✦" })))));
+    var tk = todayKey();
     state.habits.forEach(function (hb) {
       var s = liveStreak(function (k) { return !!(days[k] && days[k].habits[hb.id]); });
       var on = !!(days[tk] && days[tk].habits[hb.id]);
@@ -2151,7 +2367,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
         h("div", { class: "grow" }, h("div", { class: "title", text: hb.name }),
           h("div", { class: "meta" }, pipsFor(function (k) { return !!(days[k] && days[k].habits[hb.id]); }), h("span", { text: s ? s + (s === 1 ? " day" : " days") : "no streak yet" })))));
     });
-    if (!state.habits.length) box.append(h("p", { class: "fine" }, "Want more daily habits? ", h("a", { href: "#more", text: "Add them on the more tab." })));
+    if (!state.habits.length) box.append(h("p", { class: "fine" }, "No daily habits yet. ", h("a", { href: "#more", text: "Add them on the more tab." })));
   }
 
   function dayMood(k) {
@@ -2373,10 +2589,10 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
   }
   function pracDone() {
     var p = prac.p; closePrac(); chime();
-    var k = todayKey(), d = cloneDay(k), first = !d.practices[p.id], paid = Object.keys(d.practices).length < 2;
+    var k = todayKey(), d = cloneDay(k), first = !d.practices[p.id], paid = Object.keys(d.practices).length < PTS.practiceCap;
     d.practices[p.id] = Date.now(); days[k] = d; saveDay(k);
     renderAll(); burst();
-    say(p.name.toLowerCase() + " done." + (first && paid ? " +10 stardust." : "") + " that's the kind of rep that changes the picture.", "happy");
+    say(p.name.toLowerCase() + " done." + (first && paid ? " +" + PTS.practice + " stardust." : "") + " that's the kind of rep that changes the picture.", "happy");
   }
 
   /* --- more tab --- */
@@ -2386,7 +2602,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
     state.goals.slice().sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0); }).forEach(function (g) {
       box.append(h("div", { class: "row" + (g.done ? " done" : "") },
         h("button", { class: "tick", type: "button", "aria-pressed": String(!!g.done), "aria-label": "Mark done: " + g.title, onclick: function () {
-          g.done = !g.done; saveState(); renderAll(); if (g.done) { burst(); say("goal finished. +50 stardust. the picture just got more real.", "happy"); }
+          g.done = !g.done; saveState(); renderAll(); if (g.done) { burst(); say("goal finished. +" + PTS.goal + " stardust. the picture just got more real.", "happy"); }
         } }, checkIcon()),
         h("div", { class: "grow" }, h("div", { class: "title", text: g.title }), g.why ? h("div", { class: "why", text: g.why }) : null),
         twoTap("remove", function () { state.goals = state.goals.filter(function (x) { return x.id !== g.id; }); saveState(); renderAll(); })));
@@ -2513,10 +2729,15 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
       e.preventDefault();
       var input = $("#logText"), text = input.value.trim();
       if (!text && !pickedMood) { toast("Write what you're doing, or pick a feeling."); return; }
-      logMoment(text, pickedMood);
+      var when = $("#logWhen").value;
+      logMoment(text, pickedMood, when === "now" ? 0 : +when);
       input.value = ""; pickedMood = 0; $$("#moods .orb").forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
       renderAll();
     });
+    $("#logSearch").addEventListener("input", renderAllLogs);
+    $("#allLogsMore").addEventListener("click", function () { logDaysShown += 30; renderAllLogs(); });
+    $("#inboxBtn").addEventListener("click", function () { $("#inboxInput").click(); });
+    $("#inboxInput").addEventListener("change", function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) importInbox(f); });
     $("#reviewForm").addEventListener("submit", function (e) { e.preventDefault(); saveReview(); });
     document.addEventListener("visibilitychange", function () { if (!document.hidden) { renderGap(); if (location.hash === "#log") route(); } });
     $("#identity").addEventListener("change", function (e) { state.identity = e.target.value.trim(); saveState(); });
@@ -2597,11 +2818,11 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
       var a = $("#qAns").value.trim();
       if (!a) { toast("Answer it first, even one line."); return; }
       var k = todayKey(), d = cloneDay(k);
-      var got = d.answers.length < 3;
+      var got = d.answers.length < PTS.answerCap;
       d.answers.push({ id: uid(), q: $("#qText").textContent, a: a, t: Date.now() });
       days[k] = d; saveDay(k);
       $("#qAns").value = "";
-      toast(got ? "Saved. +5 stardust." : "Saved. (Stardust for answers caps at 3 a day.)");
+      toast(got ? "Saved. +" + PTS.answer + " stardust." : "Saved. (Stardust for answers caps at " + PTS.answerCap + " a day.)");
       renderAll();
     });
     $("#qNext").addEventListener("click", function () {
@@ -2623,7 +2844,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
     $("#pathDone").addEventListener("click", function () {
       var n = +this.dataset.n; if (!n) return;
       state.path[n] = Date.now(); saveState(); renderAll(); burst();
-      say("chapter " + n + " done. +20 stardust. " + (n < 15 ? "next one is waiting." : "you finished the whole book."), "happy");
+      say("chapter " + n + " done. +" + PTS.chapter + " stardust. " + (n < 15 ? "next one is waiting." : "you finished the whole book."), "happy");
     });
     var arc = ringSVG(), fg = arc.querySelector("[data-ring]"); fg.removeAttribute("data-ring"); fg.id = "pracArc";
     $("#pracRing").prepend(arc);
@@ -2672,7 +2893,8 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
           var up = await assets.upload(blob, { type: type });
           item = { id: uid(), asset: up.id };
         } else {
-          var id = uid(), data = await toDataURL(f.size > 300 * 1024 ? await shrink(f, 400, 0.85) : f);
+          var keepAlpha = /png|webp|gif/.test(f.type || "") ? "image/png" : "image/jpeg";
+          var id = uid(), data = await toDataURL(f.size > 300 * 1024 ? await shrink(f, 400, 0.85, keepAlpha) : f);
           await backend.savePic(id, data); picCache[id] = data;
           item = { id: id, pic: true };
         }
@@ -2887,7 +3109,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
     var hr = new Date().getHours();
     var morning = hr >= 6 && hr < 8;
     if (morning) { if (location.hash !== "#visualisation") location.hash = "visualisation"; }
-    buildMoods(); wire(); route(); clock(); renderAll();
+    buildMoods(); wire(); route(); clock(); renderAll(); shootingStars();
     setInterval(clock, 20000);
     setInterval(cdTick, 1000);
 
@@ -2910,6 +3132,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px; font-
 
     backend.watchState(function (data, fromCache) {
       if (!busy("state")) state = normState(data);
+      if (firstState && state.music.mode === "off") { state.music.mode = state.music.last && state.music.last !== "off" ? state.music.last : "builtin"; }
       if (!fromCache) ready.state = true;
       checkReady(); renderAll();
       if (firstState && ready.state) {
