@@ -1,4 +1,4 @@
-const V = "daydream-v4";
+const V = "daydream-v5";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -14,10 +14,16 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (u.origin !== location.origin) return;
+  // offline-first: open instantly from the phone's copy, refresh that copy in the background
+  const key = e.request.mode === "navigate" ? "index.html" : e.request;
+  const fresh = fetch(e.request).then(res => {
+    if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(key, cp)); }
+    return res;
+  });
   e.respondWith(
-    fetch(e.request).then(res => {
-      if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(e.request, cp)); }
-      return res;
-    }).catch(() => caches.match(e.request).then(r => r || caches.match("index.html")))
+    caches.match(key, { ignoreSearch: true }).then(hit => {
+      if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
+      return fresh.catch(() => caches.match("index.html"));
+    })
   );
 });
